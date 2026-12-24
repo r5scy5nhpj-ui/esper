@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#000000">
 <title>ESPER // 2049</title>
 <style>
-:root{--amb:#ffb347;--cy:#6ff3e8;--red:#ff3b30;--line:rgba(255,179,71,.4);--panel:223px}
+:root{--amb:#ffb347;--cy:#6ff3e8;--red:#ff3b30;--line:rgba(255,179,71,.4);--panel:178px}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{width:100%;height:100%;overflow:hidden;background:#000;color:var(--amb);font:11px/1.35 ui-monospace,"SF Mono",Menlo,"Roboto Mono",monospace;letter-spacing:.08em;overscroll-behavior:none}
 #app{position:fixed;inset:0;height:100vh;height:100dvh;overflow:hidden;touch-action:none}
@@ -25,8 +25,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;color:var(--amb
  linear-gradient(var(--amb),var(--amb)) left center/15px 1px no-repeat,linear-gradient(var(--amb),var(--amb)) right center/15px 1px no-repeat,
  linear-gradient(var(--amb),var(--amb)) center top/1px 15px no-repeat,linear-gradient(var(--amb),var(--amb)) center bottom/1px 15px no-repeat,
  radial-gradient(circle,var(--amb) 1.5px,transparent 2px)}
-#scan{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px)}
-#scan::after{content:"";position:absolute;left:0;right:0;height:90px;background:linear-gradient(transparent,rgba(111,243,232,.06),transparent);animation:sweep 6s linear infinite}
+#scan{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0 1px,transparent 1px 3px)}
+#scan::after{content:"";position:absolute;left:0;right:0;height:90px;background:linear-gradient(transparent,rgba(111,243,232,.018),transparent);animation:sweep 11s linear infinite}
 @keyframes sweep{from{top:-90px}to{top:100%}}
 .hud{position:absolute;pointer-events:none;text-shadow:0 0 6px rgba(255,140,0,.75),0 1px 2px #000;white-space:pre}
 #tl{left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top))}
@@ -41,8 +41,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;color:var(--amb
 #panel{position:absolute;left:0;right:0;bottom:0;height:var(--panel);padding:6px 10px calc(6px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:space-between;gap:5px;background:linear-gradient(rgba(10,7,3,.82),#060402);border-top:1px solid var(--line)}
 button{font:inherit;letter-spacing:inherit;color:var(--amb);background:rgba(255,179,71,.06);border:1px solid var(--line);border-radius:3px;min-height:34px;cursor:pointer;touch-action:manipulation}
 button:active{transform:translateY(1px);background:rgba(255,179,71,.22)}
-#presets{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
-#presets button{font-size:9.5px;line-height:1.2;min-height:40px;padding:2px}
+#presets{display:flex;gap:5px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;padding:2px 0;flex:none}
+#presets::-webkit-scrollbar{display:none}
+#presets button{flex:0 0 84px;font-size:9.5px;line-height:1.2;min-height:40px;padding:2px}
 #presets button.sel{background:var(--amb);color:#120900;font-weight:700;box-shadow:0 0 12px rgba(255,160,40,.6)}
 #atm{display:flex;align-items:center;gap:8px;font-size:9px}
 #atm input{flex:1;min-width:0;height:26px;accent-color:var(--amb);touch-action:pan-x}
@@ -64,7 +65,7 @@ button:active{transform:translateY(1px);background:rgba(255,179,71,.22)}
 @media (orientation:landscape){
  :root{--panel:0px}
  #panel{left:auto;top:0;width:230px;height:auto;justify-content:center;gap:8px;border-top:0;border-left:1px solid var(--line);padding-right:calc(10px + env(safe-area-inset-right))}
- #presets{grid-template-columns:1fr 1fr}
+ #presets{display:grid;grid-template-columns:1fr 1fr;overflow:hidden auto;touch-action:pan-y;flex:0 1 auto;min-height:0}
  #ctrl{grid-template-columns:1fr 80px 1fr}
  #shutter{grid-column:2;grid-row:1/3}
  #presets button{min-height:34px}
@@ -144,6 +145,24 @@ const PRESETS = [
   {id:'ACID', label:'ACID NIGHT', halo:[120,255,90], grainBoost:1.3,
    filter:[['contrast',1.4],['saturate',1.25],['brightness',.95]],
    layers:[['multiply','rgb(195,255,170)',.8],['screen','rgb(30,0,55)',.8]]},
+  {id:'GOLDEN', label:'GOLDEN HOUR', halo:[255,170,70],
+   filter:[['saturate',1.18],['contrast',1.08],['brightness',1.03]],
+   layers:[['multiply','rgb(255,228,190)',.7],['screen','rgb(40,18,8)',.55],['soft-light','rgb(255,175,60)',.4]]},
+  {id:'SUNSET', label:'SUNSET BLVD', halo:[255,100,70],
+   filter:[['saturate',1.22],['contrast',1.1]],
+   layers:[['soft-light',['#6a4cff','#ff4f7b','#ffa53d'],.7],['screen','rgb(30,6,34)',.6]]},
+  {id:'DUSK', label:'MAGENTA DUSK', halo:[255,90,170],
+   filter:[['saturate',1.1],['contrast',1.14],['brightness',.97]],
+   layers:[['screen','rgb(28,8,52)',.75],['multiply','rgb(255,208,228)',.7],['soft-light',['#3a4bd8','#e8468f','#ff8a4a'],.55]]},
+  {id:'VEGAS', label:'VEGAS DUST', halo:[255,120,30],
+   filter:[['sepia',.4],['saturate',1.5],['contrast',1.14]],
+   layers:[['multiply','rgb(255,180,115)',.65],['screen','rgb(48,14,0)',.55]]},
+  {id:'RAIN', label:'BLADE RAIN', halo:[110,200,255], grainBoost:1.3,
+   filter:[['saturate',.72],['contrast',1.2],['brightness',.93]],
+   layers:[['multiply','rgb(190,220,255)',.8],['screen','rgb(6,20,42)',.75]]},
+  {id:'FILM', label:'KODAK 35MM', halo:[255,90,50],
+   filter:[['contrast',1.05],['saturate',1.08]],
+   layers:[['screen','rgb(22,18,26)',.6],['multiply','rgb(255,242,220)',.7],['soft-light','rgb(160,135,110)',.25]]},
   {id:'RAW', label:'RAW TELEMETRY', raw:true, filter:[], layers:[]}
 ];
 let preset = PRESETS[0], amount = .4, wide = false, facing = 'environment';
