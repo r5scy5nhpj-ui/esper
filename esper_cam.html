@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#000000">
 <title>ESPER // 2049</title>
 <style>
-:root{--amb:#ffb347;--cy:#6ff3e8;--red:#ff3b30;--line:rgba(255,179,71,.4);--panel:178px}
+:root{--amb:#ffb347;--cy:#6ff3e8;--red:#ff3b30;--line:rgba(255,179,71,.4);--panel:223px}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{width:100%;height:100%;overflow:hidden;background:#000;color:var(--amb);font:11px/1.35 ui-monospace,"SF Mono",Menlo,"Roboto Mono",monospace;letter-spacing:.08em;overscroll-behavior:none}
 #app{position:fixed;inset:0;height:100vh;height:100dvh;overflow:hidden;touch-action:none}
@@ -33,8 +33,6 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;color:var(--amb
 #tr{right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));text-align:right}
 #bl,#br{bottom:calc(var(--panel) + 6px);color:var(--cy);text-shadow:0 0 6px rgba(0,220,220,.6),0 1px 2px #000}
 #bl{left:10px}#br{right:10px;text-align:right}
-.dot{color:var(--red);animation:blink 1.2s steps(2,start) infinite}
-@keyframes blink{to{visibility:hidden}}
 #focus{position:absolute;width:76px;height:76px;margin:-38px 0 0 -38px;border:1.5px solid var(--amb);pointer-events:none;opacity:0;box-shadow:0 0 8px rgba(255,150,0,.5)}
 #focus span{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:4px;white-space:nowrap;text-shadow:0 1px 2px #000}
 #focus.on{opacity:1;animation:lock .7s cubic-bezier(.2,.8,.2,1)}
@@ -69,6 +67,8 @@ button:active{transform:translateY(1px);background:rgba(255,179,71,.22)}
  #presets{grid-template-columns:1fr 1fr}
  #ctrl{grid-template-columns:1fr 80px 1fr}
  #shutter{grid-column:2;grid-row:1/3}
+ #presets button{min-height:34px}
+ #panel{gap:6px}
  #tr,#br{right:240px}
 }
 </style>
@@ -132,6 +132,18 @@ const PRESETS = [
   {id:'NOIR82', label:'1982 NOIR CRT', halo:[90,170,255], grainBoost:1.7,
    filter:[['saturate',.45],['contrast',1.25],['brightness',.86]],
    layers:[['multiply','rgb(160,215,245)',.9],['screen','rgb(0,28,30)',.9],['soft-light','rgb(30,150,160)',.35]]},
+  {id:'NEON', label:'NEON CITY', halo:[255,40,190],
+   filter:[['contrast',1.3],['saturate',1.35]],
+   layers:[['screen','rgb(30,0,62)',.85],['multiply','rgb(205,215,255)',.7],['soft-light',['#00e5ff','#ff00c8'],.75]]},
+  {id:'SYNTH84', label:'SYNTH WAVE 84', halo:[255,70,150],
+   filter:[['saturate',1.2],['contrast',1.18]],
+   layers:[['screen','rgb(48,0,72)',.8],['overlay',['#3b1cff','#ff2a8a','#ff9a1f'],.6]]},
+  {id:'VAPOR', label:'VAPOR WAVE', halo:[255,150,230],
+   filter:[['saturate',.85],['contrast',.94],['brightness',1.1]],
+   layers:[['screen','rgb(55,25,85)',.75],['soft-light',['#ff71ce','#01cdfe'],.85]]},
+  {id:'ACID', label:'ACID NIGHT', halo:[120,255,90], grainBoost:1.3,
+   filter:[['contrast',1.4],['saturate',1.25],['brightness',.95]],
+   layers:[['multiply','rgb(195,255,170)',.8],['screen','rgb(30,0,55)',.8]]},
   {id:'RAW', label:'RAW TELEMETRY', raw:true, filter:[], layers:[]}
 ];
 let preset = PRESETS[0], amount = .4, wide = false, facing = 'environment';
@@ -266,7 +278,7 @@ function bakeFilters(ctx, w, h){
 function applyPreset(){
   video.style.filter = preset.filter.map(([n,v]) => `${n}(${v})`).join(' ') || 'none';
   $('layers').innerHTML = preset.layers.map(([mode,color,a]) =>
-    `<div style="mix-blend-mode:${mode};background:${color};opacity:${a}"></div>`).join('');
+    `<div style="mix-blend-mode:${mode};background:${Array.isArray(color) ? `linear-gradient(${color})` : color};opacity:${a}"></div>`).join('');
   [...$('presets').children].forEach((b,i) => b.classList.toggle('sel', PRESETS[i]===preset));
   $('atm').classList.toggle('off', !!preset.raw);
   $('amount').disabled = !!preset.raw;
@@ -315,10 +327,9 @@ const timeStr = d => `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSec
 const coordStr = () => geo
   ? `${Math.abs(geo.latitude).toFixed(4)}°${geo.latitude>=0?'N':'S'} ${Math.abs(geo.longitude).toFixed(4)}°${geo.longitude>=0?'E':'W'}`
   : 'GPS: NO SIGNAL';
-const born = Date.now();
 function hud(){
-  const d = new Date(), s = (Date.now()-born)/1000|0;
-  $('tl').innerHTML = `<span class="dot">●</span> REC ${pad(s/60|0)}:${pad(s%60)}\nISO 800  180°\n24 FPS`;
+  const d = new Date();
+  $('tl').textContent = 'ISO 800\nF/2.0\n35MM';
   $('tr').textContent = `LAPD-OPTICS v4.9\n${dateStr(d)}\n${timeStr(d)}`;
   $('bl').textContent = coordStr();
   $('br').textContent = `${wide?'16:9':'2.39:1'} // ${preset.id}`;
@@ -417,7 +428,14 @@ function render(){
   bakeFilters(ctx, w, h);
   for (const [mode,color,a] of preset.layers){
     ctx.globalCompositeOperation = mode; ctx.globalAlpha = a;
-    ctx.fillStyle = color; ctx.fillRect(0,0,w,h);
+    if (Array.isArray(color)){
+      // превью: градиент на весь экран, поэтому берём тот же кусок, что попал в рамку
+      const k = w/frame.w, H = app.clientHeight;
+      const gr = ctx.createLinearGradient(0, -frame.y*k, 0, (H-frame.y)*k);
+      color.forEach((c,i) => gr.addColorStop(i/(color.length-1), c));
+      ctx.fillStyle = gr;
+    } else ctx.fillStyle = color;
+    ctx.fillRect(0,0,w,h);
   }
   if (glow){
     ctx.save(); mirror(ctx);
