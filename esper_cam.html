@@ -7,17 +7,15 @@
 <meta name="theme-color" content="#000000">
 <title>ESPER // 2049</title>
 <style>
-:root{--amb:#ffb347;--cy:#6ff3e8;--red:#ff3b30;--line:rgba(255,179,71,.4);--panel:178px}
+:root{--amb:#ffb347;--cy:#6ff3e8;--red:#ff3b30;--line:rgba(255,179,71,.4);--panel:204px}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{width:100%;height:100%;overflow:hidden;background:#000;color:var(--amb);font:11px/1.35 ui-monospace,"SF Mono",Menlo,"Roboto Mono",monospace;letter-spacing:.08em;overscroll-behavior:none}
 #app{position:fixed;inset:0;height:100vh;height:100dvh;overflow:hidden;touch-action:none}
-#stage{position:absolute;inset:0;isolation:isolate;overflow:hidden;background:#000}
-#video,#halo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
-#halo{mix-blend-mode:screen}
-.front #video,.front #halo{transform:scaleX(-1)}
-#layers,#layers div,#grain{position:absolute;inset:0;pointer-events:none}
-#grain{mix-blend-mode:overlay;background-repeat:repeat}
-#frame{position:absolute;box-shadow:0 0 0 200vmax rgba(0,0,0,.86);border:1px solid var(--line);pointer-events:none;transition:left .25s,top .25s,width .25s,height .25s}
+#stage{position:absolute;left:0;top:0;right:0;bottom:var(--panel);overflow:hidden;background:#000}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block}
+#video{position:absolute;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none}
+#frame{position:absolute;box-shadow:0 0 0 200vmax rgba(0,0,0,.5);border:1px solid var(--line);pointer-events:none;transition:left .25s,top .25s,width .25s,height .25s}
+#guides{position:absolute;left:0;top:0;right:0;bottom:var(--panel);overflow:hidden;pointer-events:none}
 .c{position:absolute;width:18px;height:18px;border:2px solid var(--amb)}
 .c.a{left:-2px;top:-2px;border-width:2px 0 0 2px}.c.b{right:-2px;top:-2px;border-width:2px 2px 0 0}
 .c.d{left:-2px;bottom:-2px;border-width:0 0 2px 2px}.c.e{right:-2px;bottom:-2px;border-width:0 2px 2px 0}
@@ -38,20 +36,24 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;color:var(--amb
 #focus.on{opacity:1;animation:lock .7s cubic-bezier(.2,.8,.2,1)}
 #focus.locked{border-color:var(--cy);color:var(--cy)}
 @keyframes lock{0%{transform:scale(1.9)}55%{transform:scale(.88)}75%{transform:scale(1.08)}100%{transform:scale(1)}}
-#panel{position:absolute;left:0;right:0;bottom:0;height:var(--panel);padding:6px 10px calc(6px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:space-between;gap:5px;background:linear-gradient(rgba(10,7,3,.82),#060402);border-top:1px solid var(--line)}
+#panel{position:absolute;left:0;right:0;bottom:0;height:var(--panel);padding:6px 10px calc(6px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:space-between;gap:5px;background:#060402;border-top:1px solid var(--line)}
 button{font:inherit;letter-spacing:inherit;color:var(--amb);background:rgba(255,179,71,.06);border:1px solid var(--line);border-radius:3px;min-height:34px;cursor:pointer;touch-action:manipulation}
 button:active{transform:translateY(1px);background:rgba(255,179,71,.22)}
 #presets{display:flex;gap:5px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;padding:2px 0;flex:none}
 #presets::-webkit-scrollbar{display:none}
 #presets button{flex:0 0 84px;font-size:9.5px;line-height:1.2;min-height:40px;padding:2px}
 #presets button.sel{background:var(--amb);color:#120900;font-weight:700;box-shadow:0 0 12px rgba(255,160,40,.6)}
-#atm{display:flex;align-items:center;gap:8px;font-size:9px}
-#atm input{flex:1;min-width:0;height:26px;accent-color:var(--amb);touch-action:pan-x}
+#atm,#zm{display:flex;align-items:center;gap:8px;font-size:9px}
+#atm input,#zm input{flex:1;min-width:0;height:26px;accent-color:var(--amb);touch-action:pan-x}
 #atm.off{opacity:.3}
-#ctrl{display:grid;grid-template-columns:1fr 1fr 80px 1fr 1fr;gap:6px;align-items:center}
+#atm span,#zm span{min-width:30px;text-align:right}
+#atm b,#zm b{font-weight:400;width:64px}
+#ctrl button:disabled{opacity:.25}
+#ctrl button.lit{background:var(--amb);color:#120900}
+#ctrl{display:grid;grid-template-columns:1fr 1fr 74px 1fr 1fr 1fr;gap:4px;align-items:center}
 #ctrl button{font-size:9px;min-height:44px;padding:0 2px}
 #ctrl button.off{opacity:.45}
-#ctrl #shutter{width:74px;height:74px;justify-self:center;border-radius:50%;border:3px solid var(--amb);padding:0;background:radial-gradient(circle,#ff6a2b 0 46%,#5a1b06 48% 56%,#140a04 58%);box-shadow:0 0 16px rgba(255,100,30,.55),inset 0 0 8px #000}
+#ctrl #shutter{width:68px;height:68px;justify-self:center;border-radius:50%;border:3px solid var(--amb);padding:0;background:radial-gradient(circle,#ff6a2b 0 46%,#5a1b06 48% 56%,#140a04 58%);box-shadow:0 0 16px rgba(255,100,30,.55),inset 0 0 8px #000}
 #ctrl #shutter:active{transform:scale(.92)}
 #ctrl #shutter:disabled{filter:grayscale(1);opacity:.5}
 #flash{position:absolute;inset:0;background:#fff6e6;opacity:0;pointer-events:none;z-index:5}
@@ -66,8 +68,9 @@ button:active{transform:translateY(1px);background:rgba(255,179,71,.22)}
  :root{--panel:0px}
  #panel{left:auto;top:0;width:230px;height:auto;justify-content:center;gap:8px;border-top:0;border-left:1px solid var(--line);padding-right:calc(10px + env(safe-area-inset-right))}
  #presets{display:grid;grid-template-columns:1fr 1fr;overflow:hidden auto;touch-action:pan-y;flex:0 1 auto;min-height:0}
- #ctrl{grid-template-columns:1fr 80px 1fr}
- #shutter{grid-column:2;grid-row:1/3}
+ #stage,#guides{right:230px}
+ #ctrl{grid-template-columns:1fr 74px 1fr}
+ #shutter{grid-column:2;grid-row:1/4}
  #presets button{min-height:34px}
  #panel{gap:6px}
  #tr,#br{right:240px}
@@ -76,13 +79,9 @@ button:active{transform:translateY(1px);background:rgba(255,179,71,.22)}
 </head>
 <body>
 <div id="app">
-  <div id="stage">
-    <video id="video" autoplay muted playsinline></video>
-    <div id="layers"></div>
-    <canvas id="halo"></canvas>
-    <div id="grain"></div>
-  </div>
-  <div id="frame"><i class="c a"></i><i class="c b"></i><i class="c d"></i><i class="c e"></i><div id="cross"></div></div>
+  <div id="stage"><canvas id="view"></canvas></div>
+  <video id="video" autoplay muted playsinline></video>
+  <div id="guides"><div id="frame"><i class="c a"></i><i class="c b"></i><i class="c d"></i><i class="c e"></i><div id="cross"></div></div></div>
   <div id="scan"></div>
   <div class="hud" id="tl"></div><div class="hud" id="tr"></div>
   <div class="hud" id="bl"></div><div class="hud" id="br"></div>
@@ -90,11 +89,13 @@ button:active{transform:translateY(1px);background:rgba(255,179,71,.22)}
 
   <div id="panel">
     <div id="presets"></div>
-    <label id="atm">HALATION/GRAIN <input id="amount" type="range" min="0" max="100" value="40"><span id="amtv">40</span></label>
+    <label id="zm"><b>ZOOM</b> <input id="zoom" type="range" min="1" max="6" step="0.1" value="1"><span id="zv">1.0x</span></label>
+    <label id="atm"><b>ЗЕРНО/БЛИК</b> <input id="amount" type="range" min="0" max="100" value="40"><span id="amtv">40</span></label>
     <div id="ctrl">
-      <button id="ratio">2.39:1</button>
+      <button id="ratio">ПОЛНЫЙ</button>
       <button id="flip">CAM<br>REAR</button>
       <button id="shutter" aria-label="Снимок" disabled></button>
+      <button id="torch" disabled>ФОНАРЬ</button>
       <button id="stampBtn">STAMP<br>ON</button>
       <button id="sfxBtn">SFX<br>ON</button>
     </div>
@@ -120,52 +121,30 @@ button:active{transform:translateY(1px);background:rgba(255,179,71,.22)}
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
-const video = $('video'), halo = $('halo'), app = $('app');
+const video = $('video'), view = $('view'), stage = $('stage'), app = $('app');
 
-/* ---------- Пресеты: одни и те же параметры для превью (CSS) и запекания (canvas) ---------- */
+/* ---------- Пресеты: один шейдер рисует и превью, и снимок ----------
+   c контраст, s насыщенность, e экспозиция, sh тени, mid средние, hi света, f матовость,
+   g градиент [верх, низ, сила], h цвет халяции */
+const P = (id,label,o) => Object.assign({id,label,c:.25,s:1,e:1,sh:[0,0,0],mid:[1,1,1],hi:[1,1,1],f:0,g:[[.5,.5,.5],[.5,.5,.5],0],h:[1,.5,.2],grain:1},{}, o);
 const PRESETS = [
-  {id:'2049', label:'2049 TEAL & ORANGE', halo:[255,120,40],
-   filter:[['contrast',1.28],['saturate',1.15],['brightness',1.02]],
-   layers:[['multiply','rgb(255,218,180)',.85],['screen','rgb(0,42,54)',.85],['soft-light','rgb(255,140,40)',.28]]},
-  {id:'TYRELL', label:'TYRELL AMBER', halo:[255,160,50],
-   filter:[['sepia',.65],['saturate',1.55],['contrast',1.02],['brightness',1.05]],
-   layers:[['multiply','rgb(255,205,125)',.75],['screen','rgb(70,38,0)',.6],['soft-light','rgb(255,170,30)',.45]]},
-  {id:'NOIR82', label:'1982 NOIR CRT', halo:[90,170,255], grainBoost:1.7,
-   filter:[['saturate',.45],['contrast',1.25],['brightness',.86]],
-   layers:[['multiply','rgb(160,215,245)',.9],['screen','rgb(0,28,30)',.9],['soft-light','rgb(30,150,160)',.35]]},
-  {id:'NEON', label:'NEON CITY', halo:[255,40,190],
-   filter:[['contrast',1.3],['saturate',1.35]],
-   layers:[['screen','rgb(30,0,62)',.85],['multiply','rgb(205,215,255)',.7],['soft-light',['#00e5ff','#ff00c8'],.75]]},
-  {id:'SYNTH84', label:'SYNTH WAVE 84', halo:[255,70,150],
-   filter:[['saturate',1.2],['contrast',1.18]],
-   layers:[['screen','rgb(48,0,72)',.8],['overlay',['#3b1cff','#ff2a8a','#ff9a1f'],.6]]},
-  {id:'VAPOR', label:'VAPOR WAVE', halo:[255,150,230],
-   filter:[['saturate',.85],['contrast',.94],['brightness',1.1]],
-   layers:[['screen','rgb(55,25,85)',.75],['soft-light',['#ff71ce','#01cdfe'],.85]]},
-  {id:'ACID', label:'ACID NIGHT', halo:[120,255,90], grainBoost:1.3,
-   filter:[['contrast',1.4],['saturate',1.25],['brightness',.95]],
-   layers:[['multiply','rgb(195,255,170)',.8],['screen','rgb(30,0,55)',.8]]},
-  {id:'GOLDEN', label:'GOLDEN HOUR', halo:[255,170,70],
-   filter:[['saturate',1.18],['contrast',1.08],['brightness',1.03]],
-   layers:[['multiply','rgb(255,228,190)',.7],['screen','rgb(40,18,8)',.55],['soft-light','rgb(255,175,60)',.4]]},
-  {id:'SUNSET', label:'SUNSET BLVD', halo:[255,100,70],
-   filter:[['saturate',1.22],['contrast',1.1]],
-   layers:[['soft-light',['#6a4cff','#ff4f7b','#ffa53d'],.7],['screen','rgb(30,6,34)',.6]]},
-  {id:'DUSK', label:'MAGENTA DUSK', halo:[255,90,170],
-   filter:[['saturate',1.1],['contrast',1.14],['brightness',.97]],
-   layers:[['screen','rgb(28,8,52)',.75],['multiply','rgb(255,208,228)',.7],['soft-light',['#3a4bd8','#e8468f','#ff8a4a'],.55]]},
-  {id:'VEGAS', label:'VEGAS DUST', halo:[255,120,30],
-   filter:[['sepia',.4],['saturate',1.5],['contrast',1.14]],
-   layers:[['multiply','rgb(255,180,115)',.65],['screen','rgb(48,14,0)',.55]]},
-  {id:'RAIN', label:'BLADE RAIN', halo:[110,200,255], grainBoost:1.3,
-   filter:[['saturate',.72],['contrast',1.2],['brightness',.93]],
-   layers:[['multiply','rgb(190,220,255)',.8],['screen','rgb(6,20,42)',.75]]},
-  {id:'FILM', label:'KODAK 35MM', halo:[255,90,50],
-   filter:[['contrast',1.05],['saturate',1.08]],
-   layers:[['screen','rgb(22,18,26)',.6],['multiply','rgb(255,242,220)',.7],['soft-light','rgb(160,135,110)',.25]]},
-  {id:'RAW', label:'RAW TELEMETRY', raw:true, filter:[], layers:[]}
+  P('2049','2049 TEAL & ORANGE',{c:.4,s:1.05,sh:[-.03,.05,.08],mid:[1.03,1,.96],hi:[1.08,.98,.84]}),
+  P('TYRELL','TYRELL AMBER',{c:.2,s:.55,e:1.03,sh:[.08,.04,-.02],mid:[1.14,.98,.68],hi:[1.08,1,.74],f:.04,h:[1,.65,.2]}),
+  P('NOIR82','1982 NOIR CRT',{c:.5,s:.35,e:.92,sh:[-.01,.03,.07],mid:[.84,1,1.09],hi:[.9,1.02,1.08],h:[.35,.7,1],grain:1.7}),
+  P('NEON','NEON CITY',{c:.4,s:1.25,sh:[.05,-.02,.14],mid:[1.04,.93,1.1],hi:[1.02,.96,1.08],g:[[.1,.75,.9],[.9,.15,.7],.35],h:[1,.15,.75]}),
+  P('SYNTH84','SYNTH WAVE 84',{c:.3,s:1.15,sh:[.08,-.02,.12],hi:[1.08,.92,.96],g:[[.3,.2,.95],[1,.55,.2],.5],h:[1,.3,.6]}),
+  P('VAPOR','VAPOR WAVE',{c:.05,s:.9,e:1.08,sh:[.07,.03,.12],hi:[1.03,.97,1.04],f:.08,g:[[.95,.5,.8],[.25,.75,.95],.4],h:[1,.6,.9]}),
+  P('ACID','ACID NIGHT',{c:.55,s:1.15,e:.96,sh:[.05,-.03,.11],mid:[.9,1.1,.88],hi:[.93,1.08,.85],h:[.45,1,.35],grain:1.3}),
+  P('GOLDEN','GOLDEN HOUR',{c:.25,s:1.15,e:1.03,sh:[.035,.01,-.01],mid:[1.08,1,.88],hi:[1.07,1,.84],h:[1,.65,.3]}),
+  P('SUNSET','SUNSET BLVD',{c:.3,s:1.2,sh:[.02,-.02,.07],mid:[1.07,.95,.98],hi:[1.08,.96,.88],g:[[.42,.32,.95],[1,.62,.25],.38],h:[1,.4,.28]}),
+  P('DUSK','MAGENTA DUSK',{c:.35,s:1.1,e:.97,sh:[.03,-.02,.09],mid:[1.07,.92,1.03],hi:[1.07,.94,.96],g:[[.25,.3,.85],[.95,.4,.45],.32],h:[1,.35,.65]}),
+  P('VEGAS','VEGAS DUST',{c:.3,s:.5,sh:[.08,.01,-.03],mid:[1.2,.88,.62],hi:[1.1,.93,.7],f:.03,h:[1,.45,.1]}),
+  P('RAIN','BLADE RAIN',{c:.35,s:.7,e:.95,sh:[-.02,.01,.08],mid:[.92,.99,1.09],hi:[.94,1,1.07],h:[.45,.75,1],grain:1.3}),
+  P('FILM','KODAK 35MM',{c:.2,s:1.05,sh:[0,.012,.025],mid:[1.03,1,.95],hi:[1.04,1,.92],f:.035,h:[1,.35,.2]}),
+  P('RAW','RAW TELEMETRY',{raw:true})
 ];
-let preset = PRESETS[0], amount = .4, wide = false, facing = 'environment';
+let preset = PRESETS[0], amount = .4, ratio = 0, facing = 'environment';
+let zoom = 1, hwZoom = 1, torchOn = false, hasTorch = false;
 let stampOn = true, sfxOn = true, stream = null, camToken = 0, busy = false, geo = null;
 
 /* ---------- Звук (Web Audio, без файлов) ---------- */
@@ -210,103 +189,128 @@ const SFX = {
 };
 function play(name, arg){ if (sfxOn && audio()) SFX[name](arg); }
 
-/* ---------- Зерно ---------- */
-const grainTile = document.createElement('canvas');
-grainTile.width = grainTile.height = 256;
-(function(){
-  const g = grainTile.getContext('2d'), im = g.createImageData(256,256), d = im.data;
-  for (let i=0;i<d.length;i+=4){
-    const v = 128 + (Math.random()+Math.random()-1)*110;
-    d[i]=d[i+1]=d[i+2]=v; d[i+3]=255;
+/* ---------- WebGL ---------- */
+const gl = view.getContext('webgl', {antialias:false, alpha:false});
+const VS = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
+const HEAD = 'precision highp float;varying vec2 v;uniform sampler2D tex;uniform vec4 box;';
+const BRIGHT = HEAD + `void main(){
+  vec3 c = texture2D(tex, box.xy + vec2(v.x,1.-v.y)*box.zw).rgb;
+  float l = smoothstep(.66,1.,dot(c,vec3(.299,.587,.114)));
+  gl_FragColor = vec4(vec3(l),1.);}`;
+const BLUR = HEAD + `uniform vec2 d;void main(){
+  float s = texture2D(tex,v).r*.2270;
+  s += (texture2D(tex,v+d*1.385).r + texture2D(tex,v-d*1.385).r)*.3162;
+  s += (texture2D(tex,v+d*3.231).r + texture2D(tex,v-d*3.231).r)*.0703;
+  gl_FragColor = vec4(vec3(s),1.);}`;
+const MAIN = HEAD + `
+uniform sampler2D glow;uniform vec3 sh,mid,hi,top,bot,halo;uniform vec2 res;
+uniform float con,sat,expo,fade,gs,amt,grain,cell,seed,raw;
+float soft(float a,float b){return b<.5 ? a-(1.-2.*b)*a*(1.-a) : a+(2.*b-1.)*(sqrt(a)-a);}
+float rnd(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+void main(){
+  vec3 c = texture2D(tex, box.xy + vec2(v.x,1.-v.y)*box.zw).rgb;
+  if(raw>.5){gl_FragColor=vec4(c,1.);return;}
+  c = clamp(c*expo,0.,1.);
+  c = mix(c, c*c*(3.-2.*c), con);
+  float l = dot(c,vec3(.299,.587,.114));
+  c = mix(vec3(l),c,sat);
+  c *= mix(vec3(1.),mid,1.-abs(2.*l-1.));
+  c *= mix(vec3(1.),hi,smoothstep(.45,.95,l));
+  c = clamp(c + sh*(1.-l)*(1.-l),0.,1.);
+  vec3 t = mix(bot,top,v.y);
+  c = mix(c, vec3(soft(c.r,t.r),soft(c.g,t.g),soft(c.b,t.b)), gs);
+  c = c*(1.-fade)+fade;
+  vec2 q = v-.5; c *= 1.-.45*dot(q,q);
+  vec3 g = clamp(texture2D(glow,v).r*halo*amt*1.6,0.,1.);
+  c = 1.-(1.-c)*(1.-g);
+  float n = rnd(floor(v*res/cell)+seed)-.5;
+  c += n*grain*(1.-.6*l);
+  gl_FragColor = vec4(c,1.);}`;
+let G = null;
+function program(fs){
+  const p = gl.createProgram();
+  for (const [type,src] of [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,fs]]){
+    const s = gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+    gl.attachShader(p,s);
   }
-  g.putImageData(im,0,0);
-  $('grain').style.backgroundImage = `url(${grainTile.toDataURL()})`;
-})();
-const grainAlpha = () => preset.raw ? 0 : Math.min(.9, amount*.55*(preset.grainBoost||1));
-const haloAlpha  = () => preset.raw ? 0 : Math.min(1, amount*1.15);
-
-/* ---------- Халяция: выделяем яркие зоны и размываем (без ctx.filter — его нет в Safari) ---------- */
-function makeHalo(out, src, sx, sy, sw, sh, w, h){
-  out.width = w; out.height = h;
-  const g = out.getContext('2d', {willReadFrequently:true});
-  g.drawImage(src, sx, sy, sw, sh, 0, 0, w, h);
-  const im = g.getImageData(0,0,w,h), d = im.data, c = preset.halo;
-  let a = new Float32Array(w*h), b = new Float32Array(w*h);
-  for (let i=0;i<a.length;i++){
-    const l = .299*d[i*4] + .587*d[i*4+1] + .114*d[i*4+2];
-    a[i] = Math.max(0, (l-175)/80);
+  gl.bindAttribLocation(p,0,'p'); gl.linkProgram(p);
+  const u = {};
+  for (let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){
+    const n = gl.getActiveUniform(p,i).name; u[n] = gl.getUniformLocation(p,n);
   }
-  const R = 3;
-  for (let pass=0; pass<2; pass++){
-    for (const horiz of [true,false]){
-      const n = horiz?w:h, m = horiz?h:w, step = horiz?1:w, line = horiz?w:1;
-      for (let j=0;j<m;j++){
-        const base = j*line;
-        let sum = 0;
-        for (let k=-R;k<=R;k++) sum += a[base + Math.min(n-1,Math.max(0,k))*step];
-        for (let k=0;k<n;k++){
-          b[base+k*step] = sum/(2*R+1);
-          sum += a[base+Math.min(n-1,k+R+1)*step] - a[base+Math.max(0,k-R)*step];
-        }
-      }
-      [a,b] = [b,a];
-    }
-  }
-  for (let i=0;i<a.length;i++){
-    const v = Math.min(1, a[i]*1.8);
-    d[i*4]=c[0]*v; d[i*4+1]=c[1]*v; d[i*4+2]=c[2]*v; d[i*4+3]=255;
-  }
-  g.putImageData(im,0,0);
+  return {p,u};
 }
-
-/* ---------- Цветокор: матрицы CSS-фильтров по спецификации ---------- */
-function matrix(name, v){ // 3x4: rgb-коэффициенты + смещение
-  if (name==='brightness') return [v,0,0,0, 0,v,0,0, 0,0,v,0];
-  if (name==='contrast'){ const o=127.5*(1-v); return [v,0,0,o, 0,v,0,o, 0,0,v,o]; }
-  if (name==='saturate') return [
-    .213+.787*v,.715-.715*v,.072-.072*v,0,
-    .213-.213*v,.715+.285*v,.072-.072*v,0,
-    .213-.213*v,.715-.715*v,.072+.928*v,0];
-  const q = 1-v; // sepia
-  return [
-    .393+.607*q,.769-.769*q,.189-.189*q,0,
-    .349-.349*q,.686+.314*q,.168-.168*q,0,
-    .272-.272*q,.534-.534*q,.131+.869*q,0];
+function texture(){
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t);
+  for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
+  for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);
+  return t;
 }
-function bakeFilters(ctx, w, h){
-  const ms = preset.filter.map(f => matrix(...f));
-  if (!ms.length) return;
-  const BAND = 256; // полосами, чтобы не держать весь кадр в памяти
-  for (let y=0;y<h;y+=BAND){
-    const im = ctx.getImageData(0,y,w,Math.min(BAND,h-y)), d = im.data;
-    for (let i=0;i<d.length;i+=4){
-      let r=d[i], g=d[i+1], b=d[i+2];
-      for (const m of ms){
-        const R = m[0]*r+m[1]*g+m[2]*b+m[3];
-        const G = m[4]*r+m[5]*g+m[6]*b+m[7];
-        const B = m[8]*r+m[9]*g+m[10]*b+m[11];
-        r = R<0?0:R>255?255:R; g = G<0?0:G>255?255:G; b = B<0?0:B>255?255:B;
-      }
-      d[i]=r; d[i+1]=g; d[i+2]=b;
-    }
-    ctx.putImageData(im,0,y);
+function initGL(){
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  G = {bright:program(BRIGHT), blur:program(BLUR), main:program(MAIN), video:texture(), fb:[0,1].map(() => ({t:texture(), f:gl.createFramebuffer(), w:0, h:0}))};
+}
+function pass(prog, target, w, h, input){
+  gl.bindFramebuffer(gl.FRAMEBUFFER, target); gl.viewport(0,0,w,h);
+  gl.useProgram(prog.p);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,input); gl.uniform1i(prog.u.tex,0);
+}
+// box = какая часть видео попадает в кадр (в долях), зеркало = отрицательная ширина
+function draw(box, w, h, cell){
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,G.video);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,video);
+  const gw = Math.max(16, Math.round(w>h ? 240 : 240*w/h)), gh = Math.max(16, Math.round(w>h ? 240*h/w : 240));
+  for (const b of G.fb) if (b.w!==gw || b.h!==gh){
+    b.w=gw; b.h=gh;
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,b.t);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gw,gh,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,b.f);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,b.t,0);
   }
+  const [A,B] = G.fb;
+  pass(G.bright, A.f, gw, gh, G.video); gl.uniform4fv(G.bright.u.box, box); gl.drawArrays(gl.TRIANGLES,0,3);
+  for (const spread of [1,2]){
+    pass(G.blur, B.f, gw, gh, A.t); gl.uniform2f(G.blur.u.d, spread/gw, 0); gl.drawArrays(gl.TRIANGLES,0,3);
+    pass(G.blur, A.f, gw, gh, B.t); gl.uniform2f(G.blur.u.d, 0, spread/gh); gl.drawArrays(gl.TRIANGLES,0,3);
+  }
+  const m = G.main, u = m.u, p = preset;
+  pass(m, null, w, h, G.video);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,A.t); gl.uniform1i(u.glow,1);
+  gl.uniform4fv(u.box, box); gl.uniform2f(u.res,w,h);
+  gl.uniform3fv(u.sh,p.sh); gl.uniform3fv(u.mid,p.mid); gl.uniform3fv(u.hi,p.hi);
+  gl.uniform3fv(u.top,p.g[0]); gl.uniform3fv(u.bot,p.g[1]); gl.uniform1f(u.gs,p.g[2]);
+  gl.uniform3fv(u.halo,p.h);
+  gl.uniform1f(u.con,p.c); gl.uniform1f(u.sat,p.s); gl.uniform1f(u.expo,p.e); gl.uniform1f(u.fade,p.f);
+  gl.uniform1f(u.amt,amount); gl.uniform1f(u.grain,amount*.16*p.grain);
+  gl.uniform1f(u.cell,cell); gl.uniform1f(u.seed,Math.random()*100); gl.uniform1f(u.raw,p.raw?1:0);
+  gl.drawArrays(gl.TRIANGLES,0,3);
 }
-
-/* ---------- Превью ---------- */
+// часть видео для прямоугольника экрана r (object-fit: cover + зум + зеркало)
+function boxFor(r){
+  const vw = video.videoWidth, vh = video.videoHeight, W = stage.clientWidth, H = stage.clientHeight;
+  const k = Math.max(W/vw, H/vh) * (zoom/hwZoom);
+  const bw = r.w/k/vw, bh = r.h/k/vh;
+  let bx = .5 + (r.x-W/2)/k/vw; const by = .5 + (r.y-H/2)/k/vh;
+  if (facing==='user') return [1-bx, by, -bw, bh];
+  return [bx, by, bw, bh];
+}
+function live(){
+  requestAnimationFrame(live);
+  if (!G || busy || video.readyState < 2 || !video.videoWidth || !$('preview').hidden) return;
+  const d = Math.min(devicePixelRatio||1, 2), W = stage.clientWidth, H = stage.clientHeight;
+  const w = Math.round(W*d), h = Math.round(H*d);
+  if (view.width!==w || view.height!==h){ view.width=w; view.height=h; }
+  draw(boxFor({x:0,y:0,w:W,h:H}), w, h, 1.3*d);
+}
+view.addEventListener('webglcontextlost', e => { e.preventDefault(); G = null; });
+view.addEventListener('webglcontextrestored', initGL);
 function applyPreset(){
-  video.style.filter = preset.filter.map(([n,v]) => `${n}(${v})`).join(' ') || 'none';
-  $('layers').innerHTML = preset.layers.map(([mode,color,a]) =>
-    `<div style="mix-blend-mode:${mode};background:${Array.isArray(color) ? `linear-gradient(${color})` : color};opacity:${a}"></div>`).join('');
   [...$('presets').children].forEach((b,i) => b.classList.toggle('sel', PRESETS[i]===preset));
   $('atm').classList.toggle('off', !!preset.raw);
   $('amount').disabled = !!preset.raw;
-  applyAtmosphere();
-}
-function applyAtmosphere(){
-  $('amtv').textContent = Math.round(amount*100);
-  $('grain').style.opacity = grainAlpha();
-  halo.style.opacity = haloAlpha();
 }
 PRESETS.forEach((p,i) => {
   const b = document.createElement('button');
@@ -314,27 +318,14 @@ PRESETS.forEach((p,i) => {
   b.onclick = () => { preset = p; applyPreset(); play('beep',i); };
   $('presets').appendChild(b);
 });
-let lastLive = 0;
-function live(t){
-  requestAnimationFrame(live);
-  if (t-lastLive < 80) return;
-  lastLive = t;
-  $('grain').style.backgroundPosition = `${Math.random()*256|0}px ${Math.random()*256|0}px`;
-  if (video.readyState >= 2 && haloAlpha() > 0){
-    const w = 160, h = Math.max(1, Math.round(w*video.videoHeight/video.videoWidth));
-    makeHalo(halo, video, 0,0,video.videoWidth,video.videoHeight, w,h);
-  } else halo.width = halo.width;
-}
-
-/* ---------- Кадр 2.39:1 / 16:9 ---------- */
+/* ---------- Кадр: полный / 2.39:1 / 16:9 ---------- */
+const RATIOS = [['ПОЛНЫЙ',0],['2.39:1',2.39],['16:9',16/9]];
 let frame = {x:0,y:0,w:0,h:0};
 function layout(){
-  const W = app.clientWidth, H = app.clientHeight, land = W > H;
-  const availW = land ? W-230 : W, availH = land ? H : H-$('panel').offsetHeight;
-  const r = wide ? 16/9 : 2.39;
-  let w = availW-12, h = w/r;
-  if (h > availH-110){ h = availH-110; w = h*r; }
-  frame = {x:(availW-w)/2, y:(availH-h)/2, w, h};
+  const W = stage.clientWidth, H = stage.clientHeight, r = RATIOS[ratio][1];
+  let w = W, h = H;
+  if (r){ w = W-4; h = w/r; if (h > H-4){ h = H-4; w = h*r; } }
+  frame = {x:(W-w)/2, y:(H-h)/2, w, h};
   Object.assign($('frame').style, {left:frame.x+'px', top:frame.y+'px', width:w+'px', height:h+'px'});
 }
 addEventListener('resize', layout);
@@ -351,7 +342,7 @@ function hud(){
   $('tl').textContent = 'ISO 800\nF/2.0\n35MM';
   $('tr').textContent = `LAPD-OPTICS v4.9\n${dateStr(d)}\n${timeStr(d)}`;
   $('bl').textContent = coordStr();
-  $('br').textContent = `${wide?'16:9':'2.39:1'} // ${preset.id}`;
+  $('br').textContent = `${RATIOS[ratio][0]} // ${preset.id}`;
 }
 setInterval(hud, 250);
 let geoStarted = false;
@@ -371,15 +362,17 @@ async function startCamera(){
     return fail('Камера недоступна. Открой страницу по HTTPS в обычном браузере (Safari / Chrome), а не из файлов или мессенджера.');
   try{
     const s = await navigator.mediaDevices.getUserMedia({audio:false,
-      video:{facingMode:{ideal:facing}, width:{ideal:3840}, height:{ideal:2160}}});
+      video:{facingMode:{ideal:facing}, width:{ideal:2560}, height:{ideal:1440}}});
     if (token !== camToken){ s.getTracks().forEach(t => t.stop()); return; }
     stream = s; video.srcObject = s;
     await video.play();
-    app.classList.toggle('front', facing==='user');
     $('flip').innerHTML = `CAM<br>${facing==='user'?'FRONT':'REAR'}`;
     $('boot').hidden = true;
     $('shutter').disabled = false;
-    layout(); startGeo();
+    const track = s.getVideoTracks()[0];
+    const caps = track.getCapabilities ? track.getCapabilities() : {};
+    hasTorch = !!caps.torch; torchOn = false; hwZoom = 1; zoomCaps = caps.zoom || null;
+    showTorch(); setZoom(1); layout(); startGeo();
   }catch(e){
     if (token !== camToken) return;
     fail(e.name==='NotAllowedError'
@@ -394,20 +387,72 @@ document.addEventListener('visibilitychange', () => {
   if (!t || t.readyState==='ended') startCamera(); else video.play().catch(()=>{});
 });
 
-/* ---------- Фокус по тапу (визуальный) ---------- */
-let focusTimers = [];
-$('stage').addEventListener('pointerdown', e => {
+/* ---------- Зум: сначала оптика/камера, остальное цифрой ---------- */
+let zoomCaps = null, zoomBusy = false;
+function setZoom(z){
+  zoom = Math.min(6, Math.max(1, z));
+  $('zoom').value = zoom; $('zv').textContent = zoom.toFixed(1)+'x';
+  applyHwZoom();
+}
+async function applyHwZoom(){
+  const track = stream && stream.getVideoTracks()[0];
+  if (!zoomCaps || !track || zoomBusy) return;
+  const want = Math.min(zoomCaps.max, Math.max(1, zoomCaps.min, zoom));
+  if (Math.abs(want-hwZoom) < .05) return;
+  zoomBusy = true;
+  try { await track.applyConstraints({advanced:[{zoom:want}]}); hwZoom = want; }
+  catch(e){ zoomCaps = null; }
+  zoomBusy = false;
+  applyHwZoom();
+}
+$('zoom').oninput = e => setZoom(+e.target.value);
+
+/* ---------- Фонарик (на фронталке: вспышка экраном) ---------- */
+function showTorch(){
+  const front = facing==='user', b = $('torch');
+  b.disabled = !front && !hasTorch;
+  b.textContent = front ? 'ВСПЫШКА' : (hasTorch ? 'ФОНАРЬ' : 'НЕТ ФОНАРЯ');
+  b.classList.toggle('lit', torchOn);
+}
+$('torch').onclick = async () => {
+  const want = !torchOn;
+  if (facing!=='user'){
+    try { await stream.getVideoTracks()[0].applyConstraints({advanced:[{torch:want}]}); }
+    catch(e){ hasTorch = false; showTorch(); return; }
+  }
+  torchOn = want; showTorch(); play('beep',2);
+};
+
+/* ---------- Тап = фокус, два пальца = зум ---------- */
+let focusTimers = [], pinch = 0, pinchZoom = 1, moved = false, tap = null;
+const pts = new Map();
+const spread = () => { const [a,b] = [...pts.values()]; return Math.hypot(a.x-b.x, a.y-b.y); };
+stage.addEventListener('pointerdown', e => {
+  stage.setPointerCapture(e.pointerId);
+  pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if (pts.size===1){ moved = false; tap = {x:e.clientX, y:e.clientY}; }
+  if (pts.size===2){ moved = true; pinch = spread(); pinchZoom = zoom; }
+});
+stage.addEventListener('pointermove', e => {
+  if (!pts.has(e.pointerId)) return;
+  pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if (pts.size===2 && pinch) setZoom(pinchZoom*spread()/pinch);
+  else if (Math.hypot(e.clientX-tap.x, e.clientY-tap.y) > 14) moved = true;
+});
+stage.addEventListener('pointercancel', e => pts.delete(e.pointerId));
+stage.addEventListener('pointerup', e => {
+  pts.delete(e.pointerId);
+  if (moved || pts.size) return;
   const f = $('focus'), label = f.firstElementChild, r = app.getBoundingClientRect();
   focusTimers.forEach(clearTimeout);
   f.style.left = (e.clientX-r.left)+'px'; f.style.top = (e.clientY-r.top)+'px';
-  f.className = ''; void f.offsetWidth; f.className = 'on';
+  f.className = ''; f.style.animation = ''; void f.offsetWidth; f.className = 'on';
   label.textContent = 'LOCKING...';
   play('servo');
   focusTimers = [
     setTimeout(() => { f.className = 'on locked'; f.style.animation = 'none'; label.textContent = 'LOCKED'; }, 650),
     setTimeout(() => { f.className = ''; }, 2200)
   ];
-  f.style.animation = '';
 });
 
 /* ---------- Снимок ---------- */
@@ -425,67 +470,32 @@ function drawStamp(ctx, w, h){
   ctx.restore();
 }
 function render(){
-  const vw = video.videoWidth, vh = video.videoHeight, W = app.clientWidth, H = app.clientHeight;
-  const k = Math.max(W/vw, H/vh), ox = (W-vw*k)/2, oy = (H-vh*k)/2;
-  // та же область, что видна в рамке (с учётом object-fit:cover и зеркала)
-  const fx = facing==='user' ? W-frame.x-frame.w : frame.x;
-  const sx = Math.max(0,(fx-ox)/k), sy = Math.max(0,(frame.y-oy)/k);
-  const sw = Math.min(vw-sx, frame.w/k), sh = Math.min(vh-sy, frame.h/k);
-  const w = Math.round(Math.min(4096, Math.max(1600, sw))), h = Math.round(w*sh/sw);
+  const box = boxFor(frame);
+  const sw = Math.abs(box[2])*video.videoWidth;
+  const max = Math.min(3072, gl.getParameter(gl.MAX_RENDERBUFFER_SIZE));
+  let w = Math.max(1440, sw), h = w*frame.h/frame.w;
+  const fit = Math.min(1, max/w, max/h); w = Math.round(w*fit); h = Math.round(h*fit);
+  view.width = w; view.height = h;
+  draw(box, w, h, 1.3*w/frame.w);
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-  const ctx = cv.getContext('2d', {willReadFrequently:true});
-
-  const mirror = c => { if (facing==='user'){ c.translate(w,0); c.scale(-1,1); } };
-  ctx.save(); mirror(ctx); ctx.drawImage(video, sx,sy,sw,sh, 0,0,w,h); ctx.restore();
-
-  let glow = null; // маска из исходного кадра, до цветокора
-  if (haloAlpha() > 0){
-    glow = document.createElement('canvas');
-    const mw = Math.max(16, Math.round(160*sw/vw));
-    makeHalo(glow, video, sx,sy,sw,sh, mw, Math.max(8, Math.round(mw*sh/sw)));
-  }
-  bakeFilters(ctx, w, h);
-  for (const [mode,color,a] of preset.layers){
-    ctx.globalCompositeOperation = mode; ctx.globalAlpha = a;
-    if (Array.isArray(color)){
-      // превью: градиент на весь экран, поэтому берём тот же кусок, что попал в рамку
-      const k = w/frame.w, H = app.clientHeight;
-      const gr = ctx.createLinearGradient(0, -frame.y*k, 0, (H-frame.y)*k);
-      color.forEach((c,i) => gr.addColorStop(i/(color.length-1), c));
-      ctx.fillStyle = gr;
-    } else ctx.fillStyle = color;
-    ctx.fillRect(0,0,w,h);
-  }
-  if (glow){
-    ctx.save(); mirror(ctx);
-    ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = haloAlpha();
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(glow, 0,0,w,h);
-    ctx.restore();
-  }
-  if (grainAlpha() > 0){
-    const scale = w/frame.w; // размер зерна как на экране
-    ctx.save();
-    ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = grainAlpha();
-    ctx.scale(scale, scale);
-    ctx.fillStyle = ctx.createPattern(grainTile, 'repeat');
-    ctx.fillRect(0,0,w/scale,h/scale);
-    ctx.restore();
-  }
-  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  const ctx = cv.getContext('2d');
+  ctx.drawImage(view, 0, 0); // копируем в этой же задаче, пока буфер жив
   if (stampOn) drawStamp(ctx, w, h);
   return cv;
 }
 
 let shotFile = null, shotURL = null;
-$('shutter').onclick = () => {
-  if (busy || !video.videoWidth) return;
+$('shutter').onclick = async () => {
+  if (busy || !G || !video.videoWidth) return;
   busy = true;
+  const screenFlash = torchOn && facing==='user';
+  if (screenFlash){ $('flash').style.opacity = 1; await new Promise(r => setTimeout(r,450)); }
   play('shutter');
   if (navigator.vibrate) navigator.vibrate(40);
   let cv;
   try { cv = render(); }           // кадр берётся в момент нажатия
-  catch(e){ busy = false; alert('Ошибка съёмки: ' + e.message); return; }
+  catch(e){ busy = false; $('flash').style.opacity = 0; alert('Ошибка съёмки: ' + e.message); return; }
+  $('flash').style.opacity = 0;
   $('flash').animate([{opacity:1},{opacity:0}], {duration:380, easing:'ease-out'});
   cv.toBlob(blob => {
     busy = false;
@@ -516,7 +526,7 @@ $('close').onclick = () => { $('preview').hidden = true; play('beep',0); };
 /* ---------- Кнопки ---------- */
 $('start').onclick = () => { audio(); play('beep',1); $('err').textContent = ''; startCamera(); };
 $('flip').onclick = () => { facing = facing==='user' ? 'environment' : 'user'; play('beep',3); startCamera(); };
-$('ratio').onclick = () => { wide = !wide; $('ratio').textContent = wide?'16:9':'2.39:1'; layout(); play('beep',2); };
+$('ratio').onclick = () => { ratio = (ratio+1)%3; $('ratio').textContent = RATIOS[ratio][0]; layout(); play('beep',2); };
 $('stampBtn').onclick = e => {
   stampOn = !stampOn; play('beep',1);
   e.currentTarget.innerHTML = `STAMP<br>${stampOn?'ON':'OFF'}`;
@@ -527,9 +537,11 @@ $('sfxBtn').onclick = e => {
   e.currentTarget.innerHTML = `SFX<br>${sfxOn?'ON':'OFF'}`;
   e.currentTarget.classList.toggle('off', !sfxOn);
 };
-$('amount').oninput = e => { amount = e.target.value/100; applyAtmosphere(); };
+$('amount').oninput = e => { amount = e.target.value/100; $('amtv').textContent = e.target.value; };
 
-applyPreset(); layout(); hud(); requestAnimationFrame(live);
+if (gl){ initGL(); requestAnimationFrame(live); }
+else { $('err').textContent = 'Этот браузер не поддерживает WebGL.'; $('start').disabled = true; }
+applyPreset(); layout(); hud();
 </script>
 </body>
 </html>
